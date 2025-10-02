@@ -317,7 +317,7 @@ export class NextServer implements NextWrapperServer {
         if (this.options.dev) {
           if (conf.experimental.lockDistDir) {
             mkdirSync(conf.distDir, { recursive: true })
-            this.lockfile = await Lockfile.acquireOrExit(
+            this.lockfile = await Lockfile.acquireWithRetriesOrExit(
               path.join(conf.distDir, 'lock'),
               'next dev'
             )

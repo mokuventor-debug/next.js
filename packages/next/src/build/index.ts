@@ -1126,7 +1126,7 @@ export default async function build(
       if (config.experimental.lockDistDir) {
         // This leaks the lock file descriptor. That's okay, it'll be cleaned up by the OS upon
         // process exit.
-        await Lockfile.acquireOrExit(
+        await Lockfile.acquireWithRetriesOrExit(
           path.join(config.distDir, 'lock'),
           'next build'
         )

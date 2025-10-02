@@ -3,6 +3,9 @@ import * as Log from './output/log'
 
 import type { Binding, Lockfile as NativeLockfile } from './swc/types'
 
+const RETRY_DELAY_MS = 10
+const MAX_RETRY_MS = 1000
+
 /**
  * A cross-platform on-disk best-effort exclusive lockfile implementation.
  *
@@ -78,12 +81,22 @@ export class Lockfile {
    * that returns `undefined`, indicating that another process or caller has the
    * lockfile, then this will output an error message and exit the process with
    * a non-zero exit code.
+   *
+   * This will retry a small number of times. This can be useful when running
+   * processes in a loop, e.g. if cleanup isn't fully synchronous due to child
+   * parent/processes.
    */
-  static async acquireOrExit(
+  static async acquireWithRetriesOrExit(
     path: string,
     processName: string
   ): Promise<Lockfile> {
-    const lockfile = await Lockfile.tryAcquire(path)
+    const startMs = Date.now()
+    let lockfile
+    while (Date.now() - startMs < MAX_RETRY_MS) {
+      lockfile = await Lockfile.tryAcquire(path)
+      if (lockfile !== undefined) break
+      await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS))
+    }
     if (lockfile === undefined) {
       Log.error(
         `Unable to acquire lock at ${cyan(path)}, is another instance of ${cyan(processName)} running?`
