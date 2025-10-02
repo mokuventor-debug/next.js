@@ -852,5 +852,6 @@
   "851": "`lockfileTryAcquire` is not supported by the wasm bindings.",
   "852": "`lockfileTryAcquireSync` is not supported by the wasm bindings.",
   "853": "`lockfileUnlock` is not supported by the wasm bindings.",
-  "854": "`lockfileUnlockSync` is not supported by the wasm bindings."
+  "854": "`lockfileUnlockSync` is not supported by the wasm bindings.",
+  "855": "An IO error occured while attempting to create and acquire the lockfile"
 }

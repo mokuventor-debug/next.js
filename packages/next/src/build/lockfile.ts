@@ -56,7 +56,17 @@ export class Lockfile {
       )
       return new Lockfile(bindings, undefined)
     } else {
-      const nativeLockfile = await bindings.lockfileTryAcquire(path)
+      let nativeLockfile
+      try {
+        nativeLockfile = await bindings.lockfileTryAcquire(path)
+      } catch (e) {
+        // this happens if there's an IO error (e.g. `ENOENT`), which is
+        // different than if we just didn't acquire the lock
+        throw new Error(
+          'An IO error occured while attempting to create and acquire the lockfile',
+          { cause: e }
+        )
+      }
       return nativeLockfile != null
         ? new Lockfile(bindings, nativeLockfile)
         : undefined
